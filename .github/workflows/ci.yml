@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+
+jobs:
+  test:
+    name: Test Warden Extensions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check out Warden
+        uses: actions/checkout@v7
+        with:
+          repository: wardenenv/warden
+          path: .warden-upstream
+
+      - name: Run shellcheck
+        run: |
+          shellcheck -e SC1091,SC2034,SC2154 \
+            install.sh uninstall.sh tests/test-extension.sh \
+            commands/*.cmd commands/*.help
+
+      - name: Run extension and Warden integration tests
+        run: ./tests/test-extension.sh "${{ github.workspace }}/.warden-upstream/bin/warden"

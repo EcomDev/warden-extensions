@@ -1,0 +1,4 @@
+services:
+  php-tideways:
+    volumes:
+      - ${SSH_AUTH_SOCK:-/dev/null}:/run/host-services/ssh-auth.sock

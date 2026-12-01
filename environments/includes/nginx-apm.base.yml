@@ -1,0 +1,5 @@
+services:
+  nginx:
+    image: ${WARDEN_EXTRA_IMAGE_REPOSITORY:-ghcr.io/ecomdev/warden-extra-images}/nginx:${NGINX_VERSION:-1.31}
+    environment:
+      - NGINX_APM=${NGINX_APM:-}

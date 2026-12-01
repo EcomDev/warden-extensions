@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+[[ ! ${WARDEN_DIR} ]] && >&2 echo -e "\033[31mThis script is not intended to be run directly!\033[0m" && exit 1
+
+WARDEN_USAGE=$(cat <<EOF
+\033[33mUsage:\033[0m
+  tideways [args]
+  tideways import [token]   Import Tideways CLI settings (uses TIDEWAYS_CLI_TOKEN or TIDEWAYS_INIT_API_TOKEN if omitted)
+
+\033[33mOptions:\033[0m
+  -h, --help        Display this help menu
+EOF
+)

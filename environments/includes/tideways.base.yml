@@ -1,0 +1,44 @@
+x-extra_hosts: &extra_hosts
+  - ${TRAEFIK_DOMAIN}:${TRAEFIK_ADDRESS:-0.0.0.0}
+  - ${TRAEFIK_SUBDOMAIN:-app}.${TRAEFIK_DOMAIN}:${TRAEFIK_ADDRESS:-0.0.0.0}
+
+services:
+  php-tideways:
+    hostname: "${WARDEN_ENV_NAME}-php-tideways"
+    image: ${WARDEN_EXTRA_IMAGE_REPOSITORY:-ghcr.io/ecomdev/warden-extra-images}/php-fpm:${PHP_VERSION:-8.4}${WARDEN_SVC_PHP_VARIANT:-}-tideways
+    environment:
+      - TRAEFIK_DOMAIN
+      - TRAEFIK_SUBDOMAIN
+      - TIDEWAYS_APIKEY=${TIDEWAYS_APIKEY:-}
+      - TIDEWAYS_CLI_TOKEN=${TIDEWAYS_CLI_TOKEN:-}
+      - TIDEWAYS_INIT_API_TOKEN=${TIDEWAYS_INIT_API_TOKEN:-}
+      - TIDEWAYS_INIT_PROJECT=${TIDEWAYS_INIT_PROJECT:-}
+      - TIDEWAYS_CLI_ENDPOINT=${TIDEWAYS_CLI_ENDPOINT:-}
+      - TIDEWAYS_SERVICE=${TIDEWAYS_SERVICE:-app}
+      - TIDEWAYS_SAMPLERATE=${TIDEWAYS_SAMPLERATE:-25}
+      - TIDEWAYS_CONNECTION=${TIDEWAYS_CONNECTION:-tcp://tideways-daemon:9135}
+      - SSH_AUTH_SOCK=${SSH_AUTH_SOCK_PATH_ENV:-/tmp/ssh-auth.sock}
+      - NODE_VERSION=${NODE_VERSION:-20}
+      - COMPOSER_VERSION=${COMPOSER_VERSION:-2}
+      - COMPOSER_MEMORY_LIMIT=-1
+      - HISTFILE=/bash_history/.bash_history
+      - CHOWN_DIR_LIST=${CHOWN_DIR_LIST:-}
+    volumes:
+      - ${WARDEN_SSL_DIR}/rootca/certs:/etc/ssl/warden-rootca-cert:ro
+      - ${WARDEN_COMPOSER_DIR}:/home/www-data/.composer:cached
+      - .${WARDEN_WEB_ROOT:-}/:/var/www/html:cached
+      - bashhistory:/bash_history
+      - sshdirectory:/home/www-data/.ssh
+    extra_hosts: *extra_hosts
+    userns_mode: ${WARDEN_DOCKER_USERNS_MODE:-host}
+    depends_on:
+      - php-fpm
+      - tideways-daemon
+
+  tideways-daemon:
+    hostname: "${WARDEN_ENV_NAME}-tideways-daemon"
+    image: ${WARDEN_TIDEWAYS_DAEMON_IMAGE:-ghcr.io/tideways/daemon:latest}
+    command:
+      - --env=${TIDEWAYS_ENVIRONMENT:-staging}
+      - --hostname=${TIDEWAYS_HOSTNAME:-tideways-daemon}
+    extra_hosts: *extra_hosts

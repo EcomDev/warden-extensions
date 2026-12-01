@@ -1,0 +1,5 @@
+services:
+  varnish:
+    labels:
+      - traefik.http.routers.${WARDEN_ENV_NAME}-varnish.rule=
+          HostRegexp(`.+\.${TRAEFIK_DOMAIN}`) || Host(`${TRAEFIK_DOMAIN}`)

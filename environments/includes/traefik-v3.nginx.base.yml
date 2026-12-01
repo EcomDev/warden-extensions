@@ -1,0 +1,5 @@
+services:
+  nginx:
+    labels:
+      - traefik.http.routers.${WARDEN_ENV_NAME}-nginx.rule=
+          HostRegexp(`.+\.${TRAEFIK_DOMAIN}`) || Host(`${TRAEFIK_DOMAIN}`)
