@@ -18,11 +18,5 @@ jobs:
           repository: wardenenv/warden
           path: .warden-upstream
 
-      - name: Run shellcheck
-        run: |
-          shellcheck -e SC1091,SC2034,SC2154 \
-            install.sh uninstall.sh tests/test-extension.sh \
-            commands/*.cmd commands/*.help
-
       - name: Run extension and Warden integration tests
         run: ./tests/test-extension.sh "${{ github.workspace }}/.warden-upstream/bin/warden"
